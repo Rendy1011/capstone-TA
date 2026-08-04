@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise System | CV. Selugrace</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary:        #1d4ed8;
+            --primary-light:  #3b82f6;
+            --primary-bg:     #eff6ff;
+            --accent-cyan:    #0891b2;
+            --accent-cyan-bg: #ecfeff;
+            --accent-purple:  #7c3aed;
+            --accent-purple-bg: #f5f3ff;
+            --success:        #16a34a;
+            --success-bg:     #f0fdf4;
+            --danger:         #dc2626;
+            --danger-bg:      #fef2f2;
+            --text-main:      #0f172a;
+            --text-dim:       #475569;
+            --text-hint:      #94a3b8;
+            --bg-page:        #f1f5f9;
+            --bg-card:        #ffffff;
+            --border:         #e2e8f0;
+            --border-strong:  #cbd5e1;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-page);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            background: var(--bg-card);
+            padding: 18px 24px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        .header-badge {
+            background: var(--primary-bg);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 24px;
+        }
+
+        /* ── SIDEBAR NAVIGATION ──────────────── */
+        .sidebar {
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+        }
+
+        .sidebar-section-title {
+            color: var(--text-hint);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin: 0 0 12px 0;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1.5px solid transparent;
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .nav-btn:hover {
+            background: var(--primary-bg);
+            color: var(--primary);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            font-weight: 700;
+        }
+
+        .filter-group { margin-bottom: 18px; }
+        .filter-group label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; }
+
+        select, input[type=date], input[type=number], input[type=text] {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-strong);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        select:focus, input:focus { border-color: var(--primary-light); }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+        .check-item input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+        .divider { border: 0; border-top: 1.5px solid var(--border); margin: 16px 0; }
+
+        /* ── MAIN CONTENT & PAGE VIEWS ───────── */
+        .main-content { display: flex; flex-direction: column; gap: 24px; }
+        
+        .page-view { display: none; }
+        .page-view.active { display: flex; flex-direction: column; gap: 24px; }
+
+        /* STAT CARDS */
+        .top-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+        .stat-card {
+            padding: 20px 22px;
+            border-radius: 14px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            background: var(--card-accent, var(--primary-light));
+            border-radius: 14px 0 0 14px;
+        }
+
+        .stat-card p {
+            margin: 0 0 6px 0;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-hint);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card h2 {
+            margin: 0 0 6px 0;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .stat-card .trend {
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-dim);
+        }
+
+        .text-success { color: var(--success) !important; }
+        .text-danger  { color: var(--danger)  !important; }
+
+        .chart-row { display: grid; grid-template-columns: 1.8fr 1fr; gap: 18px; }
+        .chart-card { padding: 22px; }
+        .chart-card h4 { margin: 0 0 16px 0; font-size: 14px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+        .chart-container { height: 260px; position: relative; }
+
+        .table-section { padding: 22px; }
+        .table-section h4 { margin: 0 0 16px 0; font-size: 15px; font-weight: 700; color: var(--text-main); }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { border-bottom: 2px solid var(--border); }
+        th {
+            text-align: left;
+            color: var(--text-hint);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 10px 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+        tbody tr:hover { background: #f8fafc; }
+        td { padding: 12px; font-size: 14px; color: var(--text-main); }
+
+        .row-total td { background: var(--primary-bg); font-weight: 700; color: var(--primary); }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-blue   { background: var(--primary-bg);       color: var(--primary);       border: 1px solid #bfdbfe; }
+        .badge-cyan   { background: var(--accent-cyan-bg);   color: var(--accent-cyan);   border: 1px solid #a5f3fc; }
+
+        .progress-track { flex: 1; height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent-cyan); border-radius: 99px; }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-primary:hover { background: #1e40af; }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--text-dim);
+            border: 1.5px solid var(--border-strong);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-icon {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            margin-right: 4px;
+        }
+        .btn-edit  { background: var(--primary-bg); color: var(--primary); }
+        .btn-hapus { background: var(--danger-bg); color: var(--danger); }
+
+        /* MODAL OVERLAY */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 28px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .modal-box h3 { margin: 0 0 20px 0; font-size: 18px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>VISUALISASI DATA PENJUALAN</h1>
+        <p style="color:var(--text-dim); font-size:13px; margin:4px 0 0 0;">CV. Selugrace &nbsp;•&nbsp; Data Penjualan</p>
+    </div>
+    <div class="header-badge">DATABASE ACTIVE</div>
+</header>
+
+<div class="dashboard-container">
+    <aside class="sidebar card">
+        <p class="sidebar-section-title">Menu Utama</p>
+        <div class="nav-menu">
+            <button class="nav-btn active" id="btn-page-dashboard" onclick="pindahPage('dashboard')">
+                📊 Dashboard Utama
+            </button>
+            <button class="nav-btn" id="btn-page-penjualan" onclick="pindahPage('penjualan')">
+                📝 Kelola Data Penjualan
+            </button>
+        </div>
+
+        <!-- FILTER KHUSUS DASHBOARD -->
+        <div id="sidebar-filters">
+            <hr class="divider">
+            <p class="sidebar-section-title">Filter Dashboard</p>
+
+            <div class="filter-group">
+                <label>Tahun Laporan</label>
+                <select id="sel-tahun" onchange="updateBulanFilter()"></select>
+            </div>
+            <div class="filter-group">
+                <label>Bulan Spesifik</label>
+                <select id="sel-bulan" onchange="updateDashboard()"></select>
+            </div>
+
+            <p class="sidebar-section-title" style="margin-top:20px;">Perbandingan Tahun</p>
+            <div class="checkbox-group" id="year-checkbox-group"></div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        
+        <!-- ============================================================ -->
+        <!-- PAGE 1: DASHBOARD ANALYTICS                                  -->
+        <!-- ============================================================ -->
+        <div id="page-dashboard" class="page-view active">
+            <!-- STAT CARDS -->
+            <div class="top-stats">
+                <div class="stat-card" style="--card-accent:#3b82f6;">
+                    <p>Total Transaksi</p>
+                    <h2 id="stat-po">0</h2>
+                    <div id="trend-po" class="trend">--</div>
+                </div>
+                <div class="stat-card" style="--card-accent:#0891b2;">
+                    <p>Jumlah Supplier</p>
+                    <h2 id="stat-varian">0</h2>
+                    <div class="trend" style="color:var(--accent-cyan);">● Supplier Terpantau</div>
+                </div>
+                <div class="stat-card" style="--card-accent:#7c3aed;">
+                    <p>Nilai Transaksi</p>
+                    <h2 id="stat-nilai" style="font-size:22px; color:var(--accent-purple);">Rp 0</h2>
+                    <div class="trend" style="color:var(--success);">✔ Terverifikasi</div>
+                </div>
+            </div>
+
+            <!-- CHARTS -->
+            <div class="chart-row">
+                <div class="chart-card card">
+                    <h4>Trend Transaksi Bulanan</h4>
+                    <div class="chart-container"><canvas id="trendChart"></canvas></div>
+                </div>
+                <div class="chart-card card">
+                    <h4>Share Bulan Ini</h4>
+                    <div class="chart-container"><canvas id="pieChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- DETAIL TRANSAKSI -->
+            <div class="table-section card">
+                <h4>Detail Transaksi (<span id="detail-month-label" style="color:var(--primary); font-weight:700;">-</span>)</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Supplier</th>
+                            <th>Tujuan Pengiriman (Client)</th>
+                            <th>Nilai Transaksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail-table-body"></tbody>
+                </table>
+            </div>
+
+            <!-- ANALISIS KONTRIBUSI CLIENT -->
+            <div class="table-section card">
+                <h4>Analisis Kontribusi Client (<span id="client-month-label" style="color:var(--accent-cyan); font-weight:700;">-</span>)</h4>
+                <div class="chart-container" style="height:220px; margin-bottom:20px;">
+                    <canvas id="clientChart"></canvas>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Client</th>
+                            <th>Total Pembelian</th>
+                            <th>Kontribusi (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supplier-comparison-body"></tbody>
+                </table>
+            </div>
+
+            <!-- PERBANDINGAN TAHUNAN -->
+            <div class="table-section card">
+                <h4>Perbandingan Tahunan</h4>
+                <div class="chart-container" style="height:200px; margin-bottom:20px;">
+                    <canvas id="yearlyChart"></canvas>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tahun Analisis</th>
+                            <th>Jumlah Transaksi</th>
+                            <th>Jumlah Supplier</th>
+                            <th>Total Nilai Transaksi (% Porsi)</th>
+                            <th>Naik / Turun</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAGE 2: KELOLA DATA PENJUALAN (CRUD)-->
+         
+        <div id="page-penjualan" class="page-view">
+            <div class="table-section card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <div>
+                        <h4 style="margin:0;">Manajemen Data Penjualan</h4>
+                        <p style="margin:4px 0 0 0; font-size:13px; color:var(--text-dim);">Kelola, tambah, ubah, dan hapus rincian data transaksi.</p>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="bukaModalTambah()">+ Tambah Data Baru</button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Tahun</th>
+                            <th>Bulan</th>
+                            <th>Nilai</th>
+                            <th>Supplier</th>
+                            <th>Delivery (Client)</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="crud-table-body">
+                        <tr><td colspan="7" style="text-align:center;color:var(--text-dim);">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- MODAL TAMBAH / UBAH DATA -->
+ 
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+        <h3 id="modal-title">Tambah Data Penjualan</h3>
+        <form id="form-data" onsubmit="return simpanData(event)">
+            <input type="hidden" id="input-id" value="">
+            <div class="form-group">
+                <label>Tanggal</label>
+                <input type="date" id="input-tanggal" required>
+            </div>
+            <div class="form-group">
+                <label>Nilai (Rp)</label>
+                <input type="number" step="0.01" min="0" id="input-nilai" required>
+            </div>
+            <div class="form-group">
+                <label>Supplier</label>
+                <input type="text" id="input-supplier" required>
+            </div>
+            <div class="form-group">
+                <label>Tujuan Pengiriman (Client)</label>
+                <input type="text" id="input-delivery" required>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+                <button type="button" class="btn-secondary" onclick="tutupModal()">Batal</button>
+                <button type="submit" class="btn-primary">Simpan Data</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const API_URL = "api.php";
+
+    let dataMaster = [];
+    let trendChart, pieChart, clientChart, yearlyChart;
+
+    const urutanBulan = {
+        "januari":1,"februari":2,"maret":3,"april":4,"mei":5,"juni":6,
+        "juli":7,"agustus":8,"september":9,"oktober":10,"november":11,"desember":12
+    };
+
+    const formatIDR = v => "Rp " + Number(v).toLocaleString('id-ID');
+    const bulanLabel = b => b ? b.charAt(0).toUpperCase() + b.slice(1) : '-';
+
+    // ── NAVIGASI HALAMAN (SPA) ────────────────
+    function pindahPage(namaPage) {
+        // Sembunyikan semua page
+        document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+        // Tampilkan page terpilih & atur active state tombol
+        document.getElementById(`page-${namaPage}`).classList.add('active');
+        document.getElementById(`btn-page-${namaPage}`).classList.add('active');
+
+        // Tampilkan/Sembunyikan filter khusus dashboard di sidebar
+        const filterEl = document.getElementById('sidebar-filters');
+        if (namaPage === 'dashboard') {
+            filterEl.style.display = 'block';
+        } else {
+            filterEl.style.display = 'none';
+        }
+    }
+
+    // ── FETCH DATA ────────────────────────────
+    async function fetchData() {
+        try {
+            const res = await fetch(API_URL, { method: 'GET' });
+            if (!res.ok) throw new Error("Gagal memuat data");
+
+            const raw = await res.json();
+
+            dataMaster = raw.map(d => ({
+                id: Number(d.id),
+                tanggal: d.tanggal,
+                tahun: String(d.tahun),
+                bulan: (d.bulan || '').toLowerCase().trim(),
+                nilai: Number(d.nilai) || 0,
+                supplier: d.supplier ? d.supplier.trim() : '-',
+                delivery: d.delivery ? d.delivery.trim() : '-'
+            }));
+
+            renderCrudTable();
+            initFilterTahun();
+            updateBulanFilter();
+            updatePerbandinganTahun(); 
+        } catch (e) {
+            console.error("Fetch Error:", e);
+            document.getElementById('crud-table-body').innerHTML =
+                '<tr><td colspan="7" style="text-align:center;color:var(--danger);">Gagal memuat data dari server</td></tr>';
+        }
+    }
+
+    // ── CRUD TABEL MASTER ─────────────────────
+    function renderCrudTable() {
+        const body = document.getElementById('crud-table-body');
+        if (!dataMaster.length) {
+            body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-dim);">Belum ada data. Silakan tambah data baru.</td></tr>';
+            return;
+        }
+        body.innerHTML = dataMaster.map(d => `
+            <tr>
+                <td>${d.tanggal}</td>
+                <td>${d.tahun}</td>
+                <td>${bulanLabel(d.bulan)}</td>
+                <td style="font-weight:700;">${formatIDR(d.nilai)}</td>
+                <td>${d.supplier}</td>
+                <td>${d.delivery}</td>
+                <td style="white-space:nowrap;">
+                    <button type="button" class="btn-icon btn-edit" onclick="bukaModalEdit(${d.id})">Ubah</button>
+                    <button type="button" class="btn-icon btn-hapus" onclick="hapusData(${d.id})">Hapus</button>
+                </td>
+            </tr>`).join('');
+    }
+
+    function bukaModalTambah() {
+        document.getElementById('modal-title').innerText = 'Tambah Data Penjualan';
+        document.getElementById('form-data').reset();
+        document.getElementById('input-id').value = '';
+        document.getElementById('modal-overlay').classList.add('active');
+    }
+
+    function bukaModalEdit(id) {
+        const d = dataMaster.find(x => x.id === id);
+        if (!d) return;
+        document.getElementById('modal-title').innerText = 'Ubah Data Penjualan';
+        document.getElementById('input-id').value = d.id;
+        document.getElementById('input-tanggal').value = d.tanggal;
+        document.getElementById('input-nilai').value = d.nilai;
+        document.getElementById('input-supplier').value = d.supplier;
+        document.getElementById('input-delivery').value = d.delivery;
+        document.getElementById('modal-overlay').classList.add('active');
+    }
+
+    function tutupModal() {
+        document.getElementById('modal-overlay').classList.remove('active');
+    }
+
+    async function simpanData(e) {
+        e.preventDefault();
+        const id = document.getElementById('input-id').value;
+
+        const payload = {
+            action: id ? 'ubah' : 'tambah',
+            id: id,
+            tanggal: document.getElementById('input-tanggal').value,
+            nilai: document.getElementById('input-nilai').value,
+            supplier: document.getElementById('input-supplier').value,
+            delivery: document.getElementById('input-delivery').value
+        };
+
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const hasil = await res.json();
+            if (!hasil.status) {
+                alert(hasil.message || 'Gagal menyimpan data');
+                return false;
+            }
+            tutupModal();
+            fetchData();
+        } catch (err) {
+            console.error(err);
+            alert('Terjadi kesalahan saat menyimpan data');
+        }
+        return false;
+    }
+
+    async function hapusData(id) {
+        if (!confirm('Yakin ingin menghapus data ini?')) return;
+        try {
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'hapus', id })
+            });
+            const hasil = await res.json();
+            if (!hasil.status) {
+                alert(hasil.message || 'Gagal menghapus data');
+                return;
+            }
+            fetchData();
+        } catch (err) {
+            console.error(err);
+            alert('Terjadi kesalahan saat menghapus data');
+        }
+    }
+
+    // ── FILTER INITIALIZATION ────────────────
+    function initFilterTahun() {
+        const selTahun = document.getElementById('sel-tahun');
+        const cbGroup = document.getElementById('year-checkbox-group');
+        const tahunList = [...new Set(dataMaster.map(d => d.tahun))].sort();
+
+        if (!tahunList.length) {
+            selTahun.innerHTML = '<option value="">Tidak ada data</option>';
+            cbGroup.innerHTML = '<p style="font-size:13px;color:var(--text-dim);margin:0;">Belum ada data tahun.</p>';
+            return;
+        }
+
+        selTahun.innerHTML = tahunList.map(t => `<option value="${t}">${t}</option>`).join('');
+        cbGroup.innerHTML = tahunList.map(t => `
+            <label class="check-item"><input type="checkbox" class="year-check" value="${t}" checked onchange="updatePerbandinganTahun()"> Tahun ${t}</label>
+        `).join('') + `
+            <hr class="divider">
+            <label class="check-item"><input type="checkbox" id="check-all" checked onchange="toggleAll(this)"> Pilih Semua</label>`;
+    }
+
+    function updateBulanFilter() {
+        const t = document.getElementById('sel-tahun').value;
+        const bSel = document.getElementById('sel-bulan');
+        const bulanSet = [...new Set(dataMaster.filter(d => d.tahun === t).map(d => d.bulan))]
+            .sort((a, b) => (urutanBulan[a] || 99) - (urutanBulan[b] || 99));
+        
+        bSel.innerHTML = bulanSet.map(b => `<option value="${b}">${bulanLabel(b)}</option>`).join('');
+        updateDashboard();
+    }
+
+    // ── DASHBOARD ATAS (STAT & TREND CHARTS) ──
+    function updateDashboard() {
+        const t = document.getElementById('sel-tahun').value;
+        const b = document.getElementById('sel-bulan').value;
+
+        const statPo = document.getElementById('stat-po');
+        const statVarian = document.getElementById('stat-varian');
+        const statNilai = document.getElementById('stat-nilai');
+        const trendEl = document.getElementById('trend-po');
+
+        if (!t || !b) {
+            statPo.innerText = 0;
+            statVarian.innerText = 0;
+            statNilai.innerText = formatIDR(0);
+            trendEl.innerHTML = '--';
+            if (trendChart) trendChart.destroy();
+            if (pieChart) pieChart.destroy();
+            return;
+        }
+
+        const bulanRows = dataMaster.filter(d => d.tahun === t && d.bulan === b);
+        const po = bulanRows.length;
+        const varian = new Set(bulanRows.map(d => d.supplier)).size;
+        const nilai = bulanRows.reduce((s, d) => s + d.nilai, 0);
+
+        statPo.innerText = po;
+        statVarian.innerText = varian;
+        statNilai.innerText = formatIDR(nilai);
+
+        const monthsInYear = [...new Set(dataMaster.filter(d => d.tahun === t).map(d => d.bulan))]
+            .sort((a, c) => (urutanBulan[a] || 99) - (urutanBulan[c] || 99));
+        const idx = monthsInYear.indexOf(b);
+
+        if (idx > 0) {
+            const prevBulan = monthsInYear[idx - 1];
+            const prevNilai = dataMaster.filter(d => d.tahun === t && d.bulan === prevBulan).reduce((s, d) => s + d.nilai, 0);
+            const selisih = nilai - prevNilai;
+            if (selisih > 0)      { trendEl.innerHTML = `▲ ${formatIDR(selisih)} dari bulan lalu`; trendEl.className = "trend text-success"; }
+            else if (selisih < 0) { trendEl.innerHTML = `▼ ${formatIDR(Math.abs(selisih))} dari bulan lalu`; trendEl.className = "trend text-danger"; }
+            else                  { trendEl.innerHTML = `● Stabil dari bulan lalu`; trendEl.className = "trend"; }
+        } else {
+            trendEl.innerHTML = `● Data Awal Tahun`;
+            trendEl.className = "trend";
+        }
+
+        renderCharts(t, b);
+    }
+
+    // ── PERBANDINGAN TAHUNAN ──
+    function updatePerbandinganTahun() {
+        const checked = Array.from(document.querySelectorAll('.year-check:checked')).map(c => c.value).sort();
+        const tbodyAnal = document.getElementById('table-body');
+        tbodyAnal.innerHTML = '';
+
+        if (!checked.length) {
+            tbodyAnal.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-dim);">Pilih minimal satu tahun di filter sidebar</td></tr>';
+            updateKontribusiClient([]);
+            updateDetailLogistik([]);
+            if (yearlyChart) yearlyChart.destroy();
+            return;
+        }
+
+        const yearData = checked.map(yr => {
+            const yrRows = dataMaster.filter(d => d.tahun === yr);
+            const po = yrRows.length;
+            const varian = new Set(yrRows.map(d => d.supplier)).size;
+            const nl = yrRows.reduce((s, d) => s + d.nilai, 0);
+            const suppliers = new Set(yrRows.map(d => d.supplier));
+            return { tahun: yr, po, varian, nilai: nl, suppliers };
+        });
+
+        const grandTotal = yearData.reduce((s, y) => s + y.nilai, 0);
+        const maxNilai = Math.max(...yearData.map(y => y.nilai));
+        const allYearsSorted = [...new Set(dataMaster.map(d => d.tahun))].sort();
+
+        let totPo = 0, totNilai = 0;
+        const totVarSet = new Set();
+
+        yearData.forEach(y => {
+            totPo += y.po;
+            totNilai += y.nilai;
+            y.suppliers.forEach(s => totVarSet.add(s));
+
+            const isBest = (y.nilai === maxNilai && maxNilai > 0);
+            const bestBadge = isBest ? `<span class="badge" style="background:#fef3c7; color:#d97706; border:1px solid #fde68a;">🏆 Rekor</span>` : '';
+            const proportion = grandTotal > 0 ? ((y.nilai / grandTotal) * 100).toFixed(1) : 0;
+
+            const currentYrIdx = allYearsSorted.indexOf(y.tahun);
+            let growthBadge = `<span class="badge" style="background:#f1f5f9; color:var(--text-dim); border:1px solid var(--border);">-</span>`;
+
+            if (currentYrIdx > 0) {
+                const prevYr = allYearsSorted[currentYrIdx - 1];
+                const prevYrNilai = dataMaster.filter(d => d.tahun === prevYr).reduce((s, d) => s + d.nilai, 0);
+                if (prevYrNilai > 0) {
+                    const growth = (((y.nilai - prevYrNilai) / prevYrNilai) * 100).toFixed(1);
+                    if (growth > 0) {
+                        growthBadge = `<span class="badge" style="background:var(--success-bg); color:var(--success); border:1px solid #bbf7d0;">▲ +${growth}%</span>`;
+                    } else if (growth < 0) {
+                        growthBadge = `<span class="badge" style="background:var(--danger-bg); color:var(--danger); border:1px solid #fecaca;">▼ ${growth}%</span>`;
+                    } else {
+                        growthBadge = `<span class="badge" style="background:#f1f5f9; color:var(--text-dim); border:1px solid var(--border);">● 0.0%</span>`;
+                    }
+                }
+            }
+
+            tbodyAnal.innerHTML += `
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="badge badge-blue">TAHUN ${y.tahun}</span>
+                            ${bestBadge}
+                        </div>
+                    </td>
+                    <td>${y.po} Transaksi</td>
+                    <td>${y.varian} Supplier</td>
+                    <td>
+                        <div style="font-weight:700;">${formatIDR(y.nilai)}</div>
+                        <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+                            <div class="progress-track" style="height:5px;">
+                                <div class="progress-fill" style="width:${proportion}%; background:var(--primary);"></div>
+                            </div>
+                            <span style="font-size:11px; font-weight:700; color:var(--text-dim); min-width:35px;">${proportion}%</span>
+                        </div>
+                    </td>
+                    <td>${growthBadge}</td>
+                </tr>`;
+        });
+
+        tbodyAnal.innerHTML += `
+            <tr class="row-total">
+                <td>TOTAL TRANSAKSI</td>
+                <td>${totPo} Transaksi</td>
+                <td>${totVarSet.size} Supplier</td>
+                <td colspan="2" style="font-weight:700; font-size:15px;">${formatIDR(totNilai)}</td>
+            </tr>`;
+
+        renderYearlyChart(yearData);
+        updateKontribusiClient(checked);
+        updateDetailLogistik(checked);
+    }
+
+    function renderYearlyChart(yearData) {
+        const ctxYear = document.getElementById('yearlyChart').getContext('2d');
+        if (yearlyChart) yearlyChart.destroy();
+
+        const maxVal = Math.max(...yearData.map(y => y.nilai));
+
+        yearlyChart = new Chart(ctxYear, {
+            type: 'bar',
+            data: {
+                labels: yearData.map(y => 'Tahun ' + y.tahun),
+                datasets: [{
+                    label: 'Total Nilai Transaksi',
+                    data: yearData.map(y => y.nilai),
+                    backgroundColor: yearData.map(y => y.nilai === maxVal && maxVal > 0 ? '#1d4ed8' : '#93c5fd'),
+                    borderRadius: 8,
+                    barThickness: 32
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) { return ` Omset: ${formatIDR(ctx.raw)}`; }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(val) { return 'Rp ' + (val / 1000000).toFixed(0) + ' Jt'; }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateDetailLogistik(checkedYears) {
+        const detailBody = document.getElementById('detail-table-body');
+        const detailLabel = document.getElementById('detail-month-label');
+        detailBody.innerHTML = '';
+
+        if (!checkedYears || !checkedYears.length) {
+            detailLabel.innerText = 'Tidak Ada Tahun Dipilih';
+            detailBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);">Pilih minimal satu tahun di Perbandingan Tahun</td></tr>';
+            return;
+        }
+
+        detailLabel.innerText = `Tahun: ${checkedYears.sort().join(', ')}`;
+        const logistikRows = dataMaster.filter(d => checkedYears.includes(d.tahun));
+
+        if (!logistikRows.length) {
+            detailBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-dim);">Tidak ada data transaksi pada tahun terpilih</td></tr>';
+            return;
+        }
+
+        const sortedRows = [...logistikRows].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+        detailBody.innerHTML = sortedRows.map(d => `
+            <tr>
+                <td><span class="badge" style="background:#f1f5f9; color:var(--text-main); border:1px solid var(--border);">${d.tanggal}</span></td>
+                <td><span class="badge badge-blue">${d.supplier}</span></td>
+                <td><span class="badge badge-cyan">${d.delivery}</span></td>
+                <td style="font-weight:700;">${formatIDR(d.nilai)}</td>
+            </tr>
+        `).join('');
+    }
+
+    function updateKontribusiClient(checkedYears) {
+        const tbodyClient = document.getElementById('supplier-comparison-body');
+        const clientLabel = document.getElementById('client-month-label');
+        tbodyClient.innerHTML = '';
+
+        if (!checkedYears || !checkedYears.length) {
+            clientLabel.innerText = 'Tidak Ada Tahun Dipilih';
+            tbodyClient.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-dim);">Pilih minimal satu tahun di Perbandingan Tahun</td></tr>';
+            if (clientChart) clientChart.destroy();
+            return;
+        }
+
+        clientLabel.innerText = `Tahun: ${checkedYears.sort().join(', ')}`;
+        const filtered = dataMaster.filter(d => checkedYears.includes(d.tahun));
+        const grandTotal = filtered.reduce((s, d) => s + d.nilai, 0);
+        const clients = [...new Set(filtered.map(d => d.delivery))];
+
+        if (!grandTotal || !clients.length) {
+            tbodyClient.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-dim);">Tidak ada data client pada tahun terpilih</td></tr>';
+            if (clientChart) clientChart.destroy();
+            return;
+        }
+
+        const clientStats = clients.map(name => {
+            const tot = filtered.filter(d => d.delivery === name).reduce((s, d) => s + d.nilai, 0);
+            return {
+                nama: name,
+                total: tot,
+                persen: parseFloat(((tot / grandTotal) * 100).toFixed(1))
+            };
+        }).sort((a, b) => b.total - a.total);
+
+        tbodyClient.innerHTML = clientStats.map(s => `
+            <tr>
+                <td><span class="badge badge-cyan">${s.nama}</span></td>
+                <td style="font-weight:700;">${formatIDR(s.total)}</td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width:${s.persen}%"></div>
+                        </div>
+                        <span style="font-size:13px;font-weight:700;color:var(--text-dim);min-width:45px;">${s.persen}%</span>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+
+        const ctxClient = document.getElementById('clientChart').getContext('2d');
+        if (clientChart) clientChart.destroy();
+
+        clientChart = new Chart(ctxClient, {
+            type: 'bar',
+            data: {
+                labels: clientStats.map(s => s.nama),
+                datasets: [{
+                    label: 'Kontribusi Client (%)',
+                    data: clientStats.map(s => s.persen),
+                    backgroundColor: '#0891b2',
+                    borderRadius: 8,
+                    barThickness: 20
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                const rawVal = clientStats[ctx.dataIndex];
+                                return ` Kontribusi: ${ctx.raw}% (${formatIDR(rawVal.total)})`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { callback: function(val) { return val + '%'; } }
+                    },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    function renderCharts(thn, bln) {
+        const yrRows = dataMaster.filter(d => d.tahun === thn);
+        const bulanList = [
+            "januari","februari","maret","april","mei","juni",
+            "juli","agustus","september","oktober","november","desember"
+        ];
+
+        const monthsWithData = bulanList.filter(b => yrRows.some(d => d.bulan === b))
+            .sort((a, b) => (urutanBulan[a] || 99) - (urutanBulan[b] || 99));
+        
+        const trendLabels = monthsWithData.map(b => bulanLabel(b));
+        const clientsList = [...new Set(yrRows.map(d => d.delivery))].filter(Boolean);
+        const colorPalette = ['#1d4ed8', '#0891b2', '#7c3aed', '#16a34a', '#f59e0b', '#ef4444', '#ec4899'];
+
+        const datasets = clientsList.map((clientName, index) => {
+            const dataPerMonth = monthsWithData.map(b => {
+                return yrRows
+                    .filter(d => d.bulan === b && d.delivery === clientName)
+                    .reduce((s, d) => s + d.nilai, 0);
+            });
+
+            return {
+                label: clientName,
+                data: dataPerMonth,
+                backgroundColor: colorPalette[index % colorPalette.length],
+                borderRadius: 4
+            };
+        });
+
+        const ctxTrend = document.getElementById('trendChart').getContext('2d');
+        if (trendChart) trendChart.destroy();
+
+        trendChart = new Chart(ctxTrend, {
+            type: 'bar',
+            data: {
+                labels: trendLabels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: { boxWidth: 14, font: { size: 12, weight: '600' } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) { return ` ${ctx.dataset.label}: ${formatIDR(ctx.raw)}`; }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: function(val) { return val.toLocaleString('id-ID'); } }
+                    }
+                }
+            }
+        });
+
+        const bulanRows = yrRows.filter(d => d.bulan === bln);
+        const supplierMap = {};
+        bulanRows.forEach(d => {
+            supplierMap[d.supplier] = (supplierMap[d.supplier] || 0) + d.nilai;
+        });
+
+        const ctxPie = document.getElementById('pieChart').getContext('2d');
+        if (pieChart) pieChart.destroy();
+        pieChart = new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(supplierMap),
+                datasets: [{
+                    data: Object.values(supplierMap),
+                    backgroundColor: ['#3b82f6', '#0891b2', '#7c3aed', '#16a34a', '#f59e0b', '#ef4444']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, padding: 10 } }
+                }
+            }
+        });
+    }
+
+    function toggleAll(source) {
+        const checkboxes = document.querySelectorAll('.year-check');
+        checkboxes.forEach(cb => cb.checked = source.checked);
+        updatePerbandinganTahun();
+    }
+
+    // Ambil data saat awal dimuat
+    fetchData();
+</script>
+
+</body>
+</html>
